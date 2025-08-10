@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calcolatore TI-RADS (ACR) — Angelo</title>
+<meta name="description" content="Calcolatore interattivo ACR TI-RADS per la valutazione dei noduli tiroidei.">
+<style>
+  :root{
+    --bg:#0b0c10;
+    --card:#111319;
+    --ink:#e6e6e6;
+    --muted:#a8b0bd;
+    --accent:#7bd389;
+    --danger:#ff6b6b;
+    --warn:#ffd166;
+    --ok:#06d6a0;
+    --link:#78aaff;
+    --chip:#1a1e29;
+    --br:14px;
+    --shadow: 0 8px 24px rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+    line-height:1.4;
+    color:var(--ink);
+    background: radial-gradient(1200px 800px at 10% -10%, #15203a 0%, #0c111b 40%, #0b0c10 100%);
+  }
+  header{
+    padding:28px 20px 10px;
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    max-width:1100px; margin:0 auto;
+  }
+  .brand{display:flex; align-items:center; gap:12px; text-decoration:none; color:var(--ink)}
+  .logo{
+    width:40px; height:40px; display:grid; place-items:center;
+    border-radius:12px; background:linear-gradient(135deg,#2a9d8f,#264653);
+    box-shadow: var(--shadow);
+    font-weight:700;
+  }
+  h1{font-size:clamp(18px,2.2vw,24px); margin:0;}
+  main{max-width:1100px; margin:0 auto; padding:10px 20px 60px;}
+  .grid{
+    display:grid; gap:18px;
+    grid-template-columns: 1.1fr .9fr;
+  }
+  @media (max-width: 980px){
+    .grid{grid-template-columns:1fr}
+  }
+  .card{
+    background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.03));
+    border:1px solid rgba(255,255,255,.08);
+    border-radius:var(--br);
+    padding:18px;
+    box-shadow:var(--shadow);
+  }
+  .card h2{margin:0 0 10px; font-size:18px}
+  fieldset{border:none; margin:0; padding:0}
+  .group{margin:12px 0 16px}
+  .label{display:block; color:var(--muted); font-size:13px; margin-bottom:6px}
+  .chips{display:flex; gap:8px; flex-wrap:wrap}
+  .chip{
+    background:var(--chip); border:1px solid rgba(255,255,255,.10);
+    padding:10px 12px; border-radius:12px; cursor:pointer; user-select:none;
+    transition: transform .05s ease, background .2s;
+    font-size:14px;
+  }
+  .chip input{display:none}
+  .chip.active{background:#1f2636; border-color:#35507a}
+  .muted{color:var(--muted)}
+  .hint{font-size:12px; color:var(--muted); margin-top:6px}
+  .inline{display:flex; gap:10px; align-items:center; flex-wrap:wrap}
+  input[type="number"], select{
+    background:#101521; color:var(--ink);
+    border:1px solid rgba(255,255,255,.12);
+    padding:10px 12px; border-radius:12px; font-size:14px; width:120px;
+  }
+  .result{
+    display:grid; gap:14px;
+  }
+  .score{
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+    border:1px solid rgba(255,255,255,.12);
+    padding:12px 14px; border-radius:12px;
+  }
+  .badge{
+    font-weight:700; padding:6px 10px; border-radius:999px;
+    background:#1c2433; border:1px solid rgba(255,255,255,.12);
+  }
+  .tag{padding:6px 10px; border-radius:999px; background:#18202c; border:1px solid rgba(255,255,255,.1)}
+  .actions{display:flex; gap:10px; flex-wrap:wrap}
+  button{
+    appearance:none; border:none; cursor:pointer; font-weight:600;
+    padding:12px 14px; border-radius:12px; background:var(--accent); color:#0a0d12;
+    box-shadow: var(--shadow);
+  }
+  button.secondary{background:#1d2431; color:var(--ink); border:1px solid rgba(255,255,255,.12)}
+  .table{width:100%; border-collapse:separate; border-spacing:0 8px; font-size:14px}
+  .table .row{display:grid; grid-template-columns: 1fr 1fr; gap:8px; align-items:center; background:#0f1522; border:1px solid rgba(255,255,255,.1); padding:12px; border-radius:12px; margin-bottom:8px}
+  .row .k{color:var(--muted)}
+  footer{max-width:1100px; margin:0 auto; padding:20px; color:var(--muted); font-size:12px}
+  .small{font-size:12px}
+  .warn{color:var(--warn)}
+  .danger{color:var(--danger)}
+  .ok{color:var(--ok)}
+  .pill{display:inline-block; padding:6px 10px; border-radius:999px; border:1px solid rgba(255,255,255,.15)}
+  .hr{height:1px; background:rgba(255,255,255,.06); margin:10px 0 2px}
+</style>
+</head>
+<body>
+  <header>
+    <a class="brand" href="#" aria-label="home">
+      <div class="logo" aria-hidden="true">TI</div>
+      <h1>Calcolatore TI-RADS (ACR)</h1>
+    </a>
+  </header>
+  <main class="grid" role="main">
+    <section class="card" aria-labelledby="selezione">
+      <h2 id="selezione">Seleziona i reperti ecografici</h2>
+      <fieldset>
+        <div class="group" id="composition">
+          <span class="label">Composizione (scegli 1)</span>
+          <div class="chips" role="radiogroup" aria-label="Composizione">
+            <label class="chip"><input type="radio" name="comp" value="0|Cistica o quasi completamente cistica">Cistica / quasi cistica</label>
+            <label class="chip"><input type="radio" name="comp" value="0|Spongiforme">Spongiforme</label>
+            <label class="chip"><input type="radio" name="comp" value="1|Mista (cistico-solida)">Mista (cistico-solida)</label>
+            <label class="chip"><input type="radio" name="comp" value="2|Solida o quasi completamente solida">Solida / quasi solida</label>
+          </div>
+          <div class="hint small">Punteggio: 0, 0, 1, 2</div>
+        </div>
+
+        <div class="group" id="echogenicity">
+          <span class="label">Echogenicità (scegli 1)</span>
+          <div class="chips" role="radiogroup" aria-label="Echogenicità">
+            <label class="chip"><input type="radio" name="echo" value="0|Anecoico">Anecoico</label>
+            <label class="chip"><input type="radio" name="echo" value="1|Isoecogeno o iperecogeno">Iso/iperecogeno</label>
+            <label class="chip"><input type="radio" name="echo" value="2|Ipocogeno">Ipocogeno</label>
+            <label class="chip"><input type="radio" name="echo" value="3|Marcatamente ipocogeno">Marcatamente ipocogeno</label>
+          </div>
+          <div class="hint small">Punteggio: 0, 1, 2, 3</div>
+        </div>
+
+        <div class="group" id="shape">
+          <span class="label">Forma (scegli 1)</span>
+          <div class="chips" role="radiogroup" aria-label="Forma">
+            <label class="chip"><input type="radio" name="shape" value="0|Più larga che alta">Più larga che alta</label>
+            <label class="chip"><input type="radio" name="shape" value="3|Più alta che larga">Più alta che larga</label>
+          </div>
+          <div class="hint small">Punteggio: 0, 3</div>
+        </div>
+
+        <div class="group" id="margin">
+          <span class="label">Margini (scegli 1)</span>
+          <div class="chips" role="radiogroup" aria-label="Margini">
+            <label class="chip"><input type="radio" name="margin" value="0|Regolari / lisci">Regolari / lisci</label>
+            <label class="chip"><input type="radio" name="margin" value="0|Mal definiti">Mal definiti</label>
+            <label class="chip"><input type="radio" name="margin" value="2|Lobulati o irregolari">Lobulati / irregolari</label>
+            <label class="chip"><input type="radio" name="margin" value="3|Estensione extratiroidea">Estensione extratiroidea</label>
+          </div>
+          <div class="hint small">Punteggio: 0, 0, 2, 3</div>
+        </div>
+
+        <div class="group" id="foci">
+          <span class="label">Foci ecogeni (seleziona quelli presenti)</span>
+          <div class="chips" role="group" aria-label="Foci ecogeni">
+            <label class="chip"><input type="checkbox" name="foci" value="0|Assenti o cono a coda (large comet-tail)">Assenti / large comet-tail</label>
+            <label class="chip"><input type="checkbox" name="foci" value="1|Macrocalcificazioni">Macrocalcificazioni</label>
+            <label class="chip"><input type="checkbox" name="foci" value="2|Calcificazioni periferiche (rim)">Calcificazioni periferiche (rim)</label>
+            <label class="chip"><input type="checkbox" name="foci" value="3|Microcalcificazioni / foci puntiformi">Foci puntiformi (microcalcificazioni)</label>
+          </div>
+          <div class="hint small">Si applica il punteggio più alto tra quelli presenti.</div>
+        </div>
+
+        <div class="group inline">
+          <label class="label" for="size">Dimensione massima (mm)</label>
+          <input id="size" type="number" min="0" step="0.1" placeholder="es. 12.0" inputmode="decimal">
+          <span class="hint">Inserisci il diametro massimo (asse lungo).</span>
+        </div>
+
+        <div class="actions">
+          <button id="reset" class="secondary" type="button" aria-label="Azzera selezioni">Azzera</button>
+          <button id="share" class="secondary" type="button" aria-label="Copia link con parametri">Copia link</button>
+        </div>
+      </fieldset>
+    </section>
+
+    <aside class="card" aria-live="polite">
+      <h2>Risultato</h2>
+      <div class="result">
+        <div class="score">
+          <div>
+            <div class="muted small">Punteggio totale</div>
+            <div style="font-size:28px; font-weight:800" id="points">0</div>
+          </div>
+          <div>
+            <div class="muted small">Categoria</div>
+            <div id="category" class="badge">TR1</div>
+          </div>
+          <div>
+            <div class="muted small">Dimensione</div>
+            <div id="sizeOut" class="tag">—</div>
+          </div>
+        </div>
+
+        <div class="card" style="background:#0e1626; border-color:#1f2a3f">
+          <div class="muted small">Indicazioni gestionali (ACR TI-RADS 2017/2018)</div>
+          <div class="hr"></div>
+          <div id="mgmt" class="small"></div>
+        </div>
+
+        <div class="card" style="background:#0e1620; border-color:#26353b">
+          <div class="muted small">Dettaglio selezioni</div>
+          <div class="hr"></div>
+          <div id="detail" class="small"></div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <footer>
+    <div>Questo calcolatore implementa i criteri ACR TI-RADS (2017/2018): si seleziona un elemento per ciascuna categoria (per i foci ecogeni si applica il punteggio più alto tra quelli presenti). Le soglie dimensionali riportate sono quelle ACR per <span class="pill">follow-up</span> e <span class="pill">FNA</span>. Usare sempre il giudizio clinico.</div>
+    <div class="small" style="margin-top:8px">Progetto locale, nessun dato viene inviato online. — Creato per Angelo</div>
+  </footer>
+
+<script>
+(function(){
+  const $$ = sel => Array.from(document.querySelectorAll(sel));
+  const $  = sel => document.querySelector(sel);
+
+  // Toggle visual "active" state for chips
+  function refreshChips(){
+    $$(".chip").forEach(c => {
+      const input = c.querySelector("input");
+      if(input.type === "radio"){
+        const name = input.name;
+        const checked = document.querySelector('input[name="'+name+'"]:checked');
+        c.classList.toggle("active", checked && checked === input);
+      }else{
+        c.classList.toggle("active", input.checked);
+      }
+    });
+  }
+
+  function parseValue(input){
+    const [pts, label] = input.value.split("|");
+    return {pts: Number(pts), label};
+  }
+
+  function getRadio(name){
+    const el = document.querySelector('input[name="'+name+'"]:checked');
+    return el ? parseValue(el) : {pts:0, label:"—"};
+  }
+
+  function getFoci(){
+    const cbs = $$('input[name="foci"]:checked').map(parseValue);
+    if(cbs.length === 0) return {pts:0, label:"Assenti / large comet-tail"};
+    // Highest score among selected
+    const top = cbs.reduce((a,b)=> a.pts >= b.pts ? a : b);
+    // Build readable label set
+    const lbl = cbs.map(x=>x.label).join(", ");
+    return {pts: top.pts, label: lbl};
+  }
+
+  function pointsToTR(sum){
+    if(sum === 0) return "TR1";
+    if(sum === 2) return "TR2";
+    if(sum === 3) return "TR3";
+    if(sum >= 7) return "TR5";
+    return "TR4"; // 4–6
+  }
+
+  function mgmtAdvice(tr, sizeMm){
+    const s = sizeMm || 0;
+    const cm = s/10;
+    const fmt = (n)=> (n%1===0? n.toFixed(0): n.toFixed(1)).replace(".", ",");
+    let follow=null, fna=null, note="";
+    switch(tr){
+      case "TR1": follow=null; fna=null; note="Nessun follow-up o FNA."; break;
+      case "TR2": follow=null; fna=null; note="Nessun follow-up o FNA."; break;
+      case "TR3": follow=1.5; fna=2.5; break;
+      case "TR4": follow=1.0; fna=1.5; break;
+      case "TR5": follow=0.5; fna=1.0; break;
+    }
+    let out = "";
+    if(follow===null && fna===null){
+      out = "<div class='row'><div class='k'>Gestione</div><div>— <span class='ok'>nessuna azione raccomandata</span></div></div>";
+    }else{
+      const f1 = "<span class='pill'>Follow-up se ≥ "+fmt(follow)+" cm</span>";
+      const f2 = "<span class='pill'>FNA se ≥ "+fmt(fna)+" cm</span>";
+      const doFollow = cm >= follow;
+      const doFNA    = cm >= fna;
+      out += "<div class='row'><div class='k'>Soglie</div><div>"+f1+" &nbsp; "+f2+"</div></div>";
+      out += "<div class='row'><div class='k'>Con dimensione inserita</div><div>"
+           + (s>0 ? (doFNA ? "<span class='danger'>→ Eseguire FNA</span>"
+                           : doFollow ? "<span class='warn'>→ Follow-up ecografico</span>"
+                                      : "→ <span class='ok'>Nessuna azione (sotto soglie)</span>")
+                     : "—")
+           + "</div></div>";
+    }
+    if(note){
+      out += "<div class='row'><div class='k'>Nota</div><div>"+note+"</div></div>";
+    }
+    return out;
+  }
+
+  function render(){
+    refreshChips();
+    const comp = getRadio("comp");
+    const echo = getRadio("echo");
+    const shape= getRadio("shape");
+    const marg = getRadio("margin");
+    const foci = getFoci();
+    let sum = comp.pts + echo.pts + shape.pts + marg.pts + foci.pts;
+    const tr = pointsToTR(sum);
+    const size = parseFloat($("#size").value);
+    $("#points").textContent = sum;
+    $("#category").textContent = tr;
+    $("#sizeOut").textContent = isFinite(size) ? (size.toLocaleString('it-IT')+" mm") : "—";
+    $("#mgmt").innerHTML = mgmtAdvice(tr, isFinite(size)? size : 0);
+    $("#detail").innerHTML = `
+      <div class="row"><div class="k">Composizione</div><div>${comp.label} — ${comp.pts} pt</div></div>
+      <div class="row"><div class="k">Echogenicità</div><div>${echo.label} — ${echo.pts} pt</div></div>
+      <div class="row"><div class="k">Forma</div><div>${shape.label} — ${shape.pts} pt</div></div>
+      <div class="row"><div class="k">Margini</div><div>${marg.label} — ${marg.pts} pt</div></div>
+      <div class="row"><div class="k">Foci ecogeni</div><div>${foci.label} — ${foci.pts} pt</div></div>
+    `;
+    // Badge tone
+    const badge = $("#category");
+    badge.style.background = (tr==="TR5") ? "#321722" : (tr==="TR4") ? "#1d2636" : "#1c2b1f";
+    badge.style.borderColor = "rgba(255,255,255,.12)";
+    updateURL();
+  }
+
+  // Chip click behavior
+  $$(".chip").forEach(chip => {
+    const input = chip.querySelector("input");
+    chip.addEventListener("click", (e)=>{
+      if(input.type === "checkbox"){
+        input.checked = !input.checked;
+      }else if(input.type === "radio"){
+        input.checked = true;
+      }
+      render();
+    });
+  });
+
+  // Inputs
+  $("#size").addEventListener("input", render);
+  $("#reset").addEventListener("click", () => {
+    $$('input[type="radio"], input[type="checkbox"]').forEach(i=>i.checked=false);
+    $("#size").value="";
+    render();
+  });
+
+  // Shareable URL (query params)
+  function updateURL(){
+    const params = new URLSearchParams();
+    ['comp','echo','shape','margin'].forEach(name=>{
+      const el = document.querySelector('input[name="'+name+'"]:checked');
+      if(el) params.set(name, el.value.split("|")[1]);
+    });
+    const f = $$('input[name="foci"]:checked').map(x=>x.value.split("|")[1]);
+    if(f.length) params.set("foci", f.join(";"));
+    const s = $("#size").value;
+    if(s) params.set("size", s);
+    history.replaceState(null, "", window.location.pathname + (params.toString()? "?"+params.toString(): ""));
+  }
+
+  function applyFromURL(){
+    const url = new URL(window.location.href);
+    const params = url.searchParams;
+    function setRadioByLabel(name, label){
+      const el = Array.from(document.querySelectorAll('input[name="'+name+'"]'))
+        .find(i => i.value.split("|")[1] === label);
+      if(el){ el.checked = true; }
+    }
+    function setCheckByLabel(name, labels){
+      labels.forEach(lbl => {
+        const el = Array.from(document.querySelectorAll('input[name="'+name+'"]'))
+          .find(i => i.value.split("|")[1] === lbl);
+        if(el){ el.checked = true; }
+      });
+    }
+    ['comp','echo','shape','margin'].forEach(n=>{
+      const v = params.get(n); if(v) setRadioByLabel(n, v);
+    });
+    const f = params.get("foci"); if(f) setCheckByLabel("foci", f.split(";"));
+    const s = params.get("size"); if(s) $("#size").value = s;
+  }
+
+  $("#share").addEventListener("click", async ()=>{
+    const url = window.location.href;
+    try{
+      await navigator.clipboard.writeText(url);
+      const btn = $("#share");
+      btn.textContent = "Link copiato!";
+      setTimeout(()=> btn.textContent="Copia link", 1200);
+    }catch(e){
+      alert("Copia non riuscita. URL:\n"+url);
+    }
+  });
+
+  // Initialize
+  applyFromURL();
+  render();
+})();
+</script>
+</body>
+</html>
